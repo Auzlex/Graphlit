@@ -156,7 +156,7 @@ half4 LPPV_SampleProbeOcclusion(float3 positionWS)
 }
 #endif
 
-half4 SampleShadowMask(float2 lightmapUV)
+half4 GraphlitSampleShadowMask(float2 lightmapUV)
 {
     #if defined(SHADOWS_SHADOWMASK)
         #ifdef BICUBIC_SHADOWMASK
@@ -186,7 +186,7 @@ half UnitySampleBakedOcclusion(float2 lightmapUV, float3 positionWS)
     // return 1;
     // #endif
     #if defined(SHADOWS_SHADOWMASK)
-        half4 rawOcclusionMask = SampleShadowMask(lightmapUV);
+        half4 rawOcclusionMask = GraphlitSampleShadowMask(lightmapUV);
         return saturate(dot(rawOcclusionMask, unity_OcclusionMaskSelector));
     #elif defined(LIGHTPROBE_SH)
         //In forward dynamic objects can only get baked occlusion from LPPV, light probe occlusion is done on the CPU by attenuating the light color.

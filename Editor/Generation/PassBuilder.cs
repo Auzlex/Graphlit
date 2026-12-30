@@ -384,19 +384,22 @@ namespace Graphlit
                 WriteShaderToggleUniforms(sb, graphData);
             }
 
-            sb.AppendLine();
-            sb.AppendLine("UNITY_INSTANCING_BUFFER_START(UnityPerInstance)");
-            foreach (var property in properties)
+            if (properties.Any(x => x.declaration == PropertyDeclaration.Instance))
             {
-                if (property.declaration != PropertyDeclaration.Instance) continue;
-                var decl = property.GetFieldDeclaration(generationMode);
-                var declSplit = decl.Split(' ');
-                string type = declSplit[0];
-                string referenceName = declSplit[1].TrimEnd(';');
-                sb.AppendLine($"UNITY_DEFINE_INSTANCED_PROP({type}, {referenceName})");
-                sb.AppendLine($"#define {referenceName} UNITY_ACCESS_INSTANCED_PROP(UnityPerInstance, {referenceName})");
+                sb.AppendLine();
+                sb.AppendLine("UNITY_INSTANCING_BUFFER_START(UnityPerInstance)");
+                foreach (var property in properties)
+                {
+                    if (property.declaration != PropertyDeclaration.Instance) continue;
+                    var decl = property.GetFieldDeclaration(generationMode);
+                    var declSplit = decl.Split(' ');
+                    string type = declSplit[0];
+                    string referenceName = declSplit[1].TrimEnd(';');
+                    sb.AppendLine($"UNITY_DEFINE_INSTANCED_PROP({type}, {referenceName})");
+                    sb.AppendLine($"#define {referenceName} UNITY_ACCESS_INSTANCED_PROP(UnityPerInstance, {referenceName})");
+                }
+                sb.AppendLine("UNITY_INSTANCING_BUFFER_END(UnityPerInstance)");
             }
-            sb.AppendLine("UNITY_INSTANCING_BUFFER_END(UnityPerInstance)");
             sb.AppendLine();
 
             sb.AppendLine("#include \"Packages/com.z3y.graphlit/ShaderLibrary/GraphFunctions.hlsl\"");
@@ -825,7 +828,7 @@ namespace Graphlit
 
         public void AppendVertexDescription(ShaderStringBuilder sb, GraphData graphData)
         {
-            sb.AppendLine("VertexDescription VertexDescriptionFunction(Attributes attributes, inout Varyings varyings)");
+            sb.AppendLine("VertexDescription VertexDescriptionFunction(inout Attributes attributes, inout Varyings varyings)");
             sb.Indent();
             sb.AppendLine("VertexData data = VertexData::Create(attributes);");
             sb.AppendLine("VertexDescription output = (VertexDescription)0;");

@@ -31,6 +31,7 @@ namespace Graphlit
         public string fallback;
         public string customEditor;
         public Dictionary<string, string> subshaderTags = new();
+        public Dictionary<string, string> shaderDependencies = new();
         public List<PassBuilder> passBuilders = new();
 
         private HashSet<string> visitedNodes = new HashSet<string>();
@@ -479,6 +480,11 @@ namespace Graphlit
                     AppendPasses();
                 }
                 _sb.UnIndent();
+            }
+
+            foreach (var dep in shaderDependencies)
+            {
+                _sb.AppendLine($"Dependency \"{dep.Key}\" = \"{dep.Value}\"");
             }
 
             _sb.AppendLine(string.IsNullOrEmpty(fallback) ? "// Fallback None" : "Fallback \"" + fallback + "\"");

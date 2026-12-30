@@ -61,7 +61,11 @@ Varyings vert(Attributes input)
             varyings.positionCS = ApplyShadowClamping(varyings.positionCS);
         #endif
     #elif defined(UNITY_PASS_META)
-        varyings.positionCS = UnityMetaVertexPosition(input.positionOS, input.uv1.xy, input.uv2.xy);
+        #ifdef _TERRAIN
+            varyings.positionCS = UnityMetaVertexPosition(input.positionOS, input.uv0.xy, input.uv0.xy);
+        #else
+            varyings.positionCS = UnityMetaVertexPosition(input.positionOS, input.uv1.xy, input.uv2.xy);
+        #endif
     #else
         #ifdef SKIP_VERTEX_FUNCTION
             varyings.positionCS = TransformObjectToHClip(input.positionOS);
@@ -71,10 +75,18 @@ Varyings vert(Attributes input)
     #endif
 
     #if defined(LIGHTMAP_ON) || defined(SHADOWS_SHADOWMASK)
-        varyings.lightmapUV.xy = mad(input.uv1.xy, unity_LightmapST.xy, unity_LightmapST.zw);
+        #ifdef _TERRAIN
+            varyings.lightmapUV.xy = mad(input.uv0.xy, unity_LightmapST.xy, unity_LightmapST.zw);
+        #else
+            varyings.lightmapUV.xy = mad(input.uv1.xy, unity_LightmapST.xy, unity_LightmapST.zw);
+        #endif
     #endif
     #ifdef DYNAMICLIGHTMAP_ON
-        varyings.lightmapUV.zw = mad(input.uv2.xy, unity_DynamicLightmapST.xy, unity_DynamicLightmapST.zw);
+        #ifdef _TERRAIN
+            varyings.lightmapUV.zw = mad(input.uv0.xy, unity_DynamicLightmapST.xy, unity_DynamicLightmapST.zw);
+        #else
+            varyings.lightmapUV.zw = mad(input.uv2.xy, unity_DynamicLightmapST.xy, unity_DynamicLightmapST.zw);
+        #endif
     #endif
 
     #ifdef EDITOR_VISUALIZATION

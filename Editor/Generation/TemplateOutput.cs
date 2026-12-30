@@ -20,7 +20,7 @@ namespace Graphlit
             URP,
         }
 
-        public static RenderPipeline GetRenderPipeline() => GraphicsSettings.defaultRenderPipeline == null ? RenderPipeline.BuiltIn : RenderPipeline.URP;
+        public static RenderPipeline GetRenderPipeline() => (GraphicsSettings.currentRenderPipeline ?? GraphicsSettings.defaultRenderPipeline) == null ? RenderPipeline.BuiltIn : RenderPipeline.URP;
 
         public abstract string Name { get; }
         public virtual void OnBeforeBuild(ShaderBuilder builder) { }
@@ -182,7 +182,7 @@ namespace Graphlit
         [SerializeField] public bool forceNoShadowCasting = false;
         [SerializeField] public MaterialRenderMode defaultMode = MaterialRenderMode.Opaque;
         [SerializeField] public UnityEngine.Rendering.CullMode defaultCull = UnityEngine.Rendering.CullMode.Back;
-        [SerializeField] bool terrainCompatible;
+        [SerializeField] protected bool terrainCompatible;
         public enum MaterialRenderMode
         {
             Opaque = 0,
@@ -266,6 +266,12 @@ namespace Graphlit
             {
                 builder.subshaderTags["TerrainCompatible"] = "True";
                 builder.subshaderTags["SplatCount"] = "16";
+                builder.subshaderTags["Queue"] = "Geometry-100";
+                if (GetRenderPipeline() == RenderPipeline.URP)
+                {
+                    builder.shaderDependencies["BaseMapShader"] = "Hidden/Universal Render Pipeline/Terrain/Lit (Base Pass)";
+                    builder.shaderDependencies["BaseMapGenShader"] = "Hidden/Universal Render Pipeline/Terrain/Lit (Basemap Gen)";
+                }
             }
         }
         protected void TerrainPass(PassBuilder pass)
@@ -279,7 +285,17 @@ namespace Graphlit
                 pass.pragmas.Add("#pragma shader_feature_local_fragment _NORMALMAP");
                 pass.pragmas.Add("#pragma shader_feature_local_fragment _MASKMAP");
                 pass.pragmas.Add("#pragma shader_feature_local_fragment _TERRAIN_BLEND_HEIGHT");
-                pass.pragmas.Add("#pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap forwardadd");
+                if (pass.name != "Meta")
+                {
+                    if (GetRenderPipeline() == RenderPipeline.URP)
+                    {
+                        pass.pragmas.Add("#pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap");
+                    }
+                    else
+                    {
+                        pass.pragmas.Add("#pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap forwardadd");
+                    }
+                }
             }
         }
         protected static void AddFogKeywords(PassBuilder pass)
@@ -335,6 +351,7 @@ namespace Graphlit
             pass.renderStates["Cull"] = "[_Cull]";
 
             pass.pragmas.Add("#pragma multi_compile_instancing");
+            pass.pragmas.Add("#pragma shader_feature_local_fragment _ALPHATEST_ON");
             pass.pragmas.Add("#define DEPTH_ONLY");
 
             pass.attributes.RequirePositionOS();
@@ -357,6 +374,7 @@ namespace Graphlit
             pass.renderStates["Cull"] = "[_Cull]";
 
             pass.pragmas.Add("#pragma multi_compile_instancing");
+            pass.pragmas.Add("#pragma shader_feature_local_fragment _ALPHATEST_ON");
             pass.pragmas.Add("#define DEPTH_NORMALS");
 
             pass.attributes.RequirePositionOS();

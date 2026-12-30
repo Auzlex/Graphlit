@@ -101,7 +101,7 @@ Light GetMainLight(float3 positionWS, float4 shadowCoord, float2 lightmapUV)
 
 
     #ifdef UNIVERSALRP
-        URPLight urpLight = GetMainLight(shadowCoord, positionWS, SampleShadowMask(lightmapUV));
+        URPLight urpLight = GetMainLight(shadowCoord, positionWS, GraphlitSampleShadowMask(lightmapUV));
         CopyUniversalLight(light, urpLight);
     #else
         float3 positionToLight = _WorldSpaceLightPos0.xyz - positionWS * _WorldSpaceLightPos0.w;

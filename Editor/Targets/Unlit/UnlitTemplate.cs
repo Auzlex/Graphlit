@@ -70,7 +70,6 @@ namespace Graphlit
 
         public override void OnBeforeBuild(ShaderBuilder builder)
         {
-            AddTerrainTag(builder);
             builder.dependencies.Add(_graphlitConfigPath);
 
             builder.dependencies.Add(_vrcLightVolumesPath);
@@ -112,12 +111,16 @@ namespace Graphlit
 
             if (urp)
             {
+                builder.subshaderTags["RenderPipeline"] = "UniversalPipeline";
                 builder.subshaderTags["UniversalMaterialType"] = "Lit";
             }
+
+            AddTerrainTag(builder);
 
             {
                 var pass = new PassBuilder("Forward", Vertex, FragmentForward, POSITION, NORMAL, TANGENT, COLOR, ALPHA, CUTOFF);
                 pass.tags["LightMode"] = urp ? "UniversalForward" : "ForwardBase";
+                TerrainPass(pass);
 
                 pass.renderStates["Cull"] = "[_Cull]";
                 pass.renderStates["ZWrite"] = "[_ZWrite]";
@@ -143,7 +146,7 @@ namespace Graphlit
                 }
                 AddFogKeywords(pass);
                 pass.pragmas.Add("#pragma multi_compile_instancing");
-                if (urp)
+                if (urp && !terrainCompatible)
                 {
                     pass.pragmas.Add("#pragma instancing_options renderinglayer");
                 }

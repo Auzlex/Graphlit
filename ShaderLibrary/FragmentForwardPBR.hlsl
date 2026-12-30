@@ -223,7 +223,7 @@ float4 frag(Varyings input) : SV_Target
         inputData.normalizedScreenSpaceUV = normalizedScreenSpaceUV;
 
     LIGHT_LOOP_BEGIN(pixelLightCount)
-        URPLight additionalURPLight = GetAdditionalLight(lightIndex, positionWS, SampleShadowMask(fragment.lightmapUV.xy));
+        URPLight additionalURPLight = GetAdditionalLight(lightIndex, positionWS, GraphlitSampleShadowMask(fragment.lightmapUV.xy));
 #ifdef _LIGHT_LAYERS
         if (IsMatchingLightLayer(additionalURPLight.layerMask, meshRenderingLayers))
 #endif
@@ -240,7 +240,7 @@ float4 frag(Varyings input) : SV_Target
     #endif
 
     #ifdef _CBIRP
-        half4 shadowmask = SampleShadowMask(fragment.lightmapUV.xy);
+        half4 shadowmask = GraphlitSampleShadowMask(fragment.lightmapUV.xy);
         uint3 cluster = CBIRP::GetCluster(fragment.positionWS);
 
         ComputeCBIRPLights(diffuse, specular, cluster, shadowmask, fragment, shading, surface);

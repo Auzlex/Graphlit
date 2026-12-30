@@ -61,7 +61,7 @@ void SampleUnityTerrain(float2 UV, out half3 albedo, out half roughness, out hal
 	#endif
 
 	#ifdef TERRAIN_SPLAT_ADDPASS
-		surface.Alpha = weight;
+		alpha = weight;
 		#define _ALPHAMODULATE_ON
 	#endif
 

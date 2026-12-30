@@ -272,7 +272,6 @@ namespace Graphlit
 
         public override void OnBeforeBuild(ShaderBuilder builder)
         {
-            AddTerrainTag(builder);
             builder.dependencies.Add(_graphlitConfigPath);
 
             builder.dependencies.Add(_ltcgiPath);
@@ -358,8 +357,11 @@ namespace Graphlit
 
             if (urp)
             {
+                builder.subshaderTags["RenderPipeline"] = "UniversalPipeline";
                 builder.subshaderTags["UniversalMaterialType"] = "Lit";
             }
+
+            AddTerrainTag(builder);
 
 
             {
@@ -387,7 +389,10 @@ namespace Graphlit
                 if (urp)
                 {
                     AddURPLightingPragmas(pass);
-                    pass.pragmas.Add("#pragma instancing_options renderinglayer");
+                    if (!terrainCompatible)
+                    {
+                        pass.pragmas.Add("#pragma instancing_options renderinglayer");
+                    }
                 }
                 else
                 {

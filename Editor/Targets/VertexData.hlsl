@@ -76,13 +76,21 @@ struct VertexData
                 output.positionCSR = ApplyShadowClamping(output.positionCSR);
             #endif
         #elif defined(UNITY_PASS_META)
-            output.positionCSR = UnityMetaVertexPosition(output.positionOS, attributes.uv1.xy, attributes.uv2.xy);
+            #ifdef _TERRAIN
+                output.positionCSR = UnityMetaVertexPosition(output.positionOS, attributes.uv0.xy, attributes.uv0.xy);
+            #else
+                output.positionCSR = UnityMetaVertexPosition(output.positionOS, attributes.uv1.xy, attributes.uv2.xy);
+            #endif
         #else
             output.positionCSR = TransformWorldToHClip(output.positionWS);
         #endif
 
         #if defined(LIGHTMAP_ON) || defined(SHADOWS_SHADOWMASK)
-            output.lightmapUV = mad(attributes.uv1.xy, unity_LightmapST.xy, unity_LightmapST.zw);
+            #ifdef _TERRAIN
+                output.lightmapUV = mad(attributes.uv0.xy, unity_LightmapST.xy, unity_LightmapST.zw);
+            #else
+                output.lightmapUV = mad(attributes.uv1.xy, unity_LightmapST.xy, unity_LightmapST.zw);
+            #endif
         #endif
 
         output.fogType = GetFogTypeVarying();

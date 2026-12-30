@@ -30,17 +30,15 @@ CBUFFER_START(_Terrain)
 
     half _HeightTransition;
 
-    #if defined(UNITY_INSTANCING_ENABLED)
     float4 _TerrainHeightmapRecipSize; // float4(1.0f/width, 1.0f/height, 1.0f/(width-1), 1.0f/(height-1))
     float4 _TerrainHeightmapScale; // float4(hmScale.x, hmScale.y / (float)(kMaxHeight), hmScale.z, 0.0f)
-    #endif
 CBUFFER_END
 
+#if defined(UNITY_INSTANCING_ENABLED)
 UNITY_INSTANCING_BUFFER_START(Terrain)
     UNITY_DEFINE_INSTANCED_PROP(float4, _TerrainPatchInstanceData) // float4(xBase, yBase, skipScale, ~)
 UNITY_INSTANCING_BUFFER_END(Terrain)
 
-#if defined(UNITY_INSTANCING_ENABLED)
     TEXTURE2D(_TerrainHeightmapTexture);
     SAMPLER(sampler_TerrainHeightmapTexture);
     TEXTURE2D(_TerrainNormalmapTexture);

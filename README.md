@@ -3,14 +3,36 @@
     <img alt="" height="138" src="./Docs~/images/graphlit-attribution.png">
   </a>
   <p>A node shader editor for Toon and PBR shaders<br>
-  Supports the Built-In and Universal Render Pipeline</p>
+  <strong>Unity 6 / URP Fork</strong> of <a href="https://github.com/z3y/Graphlit">z3y/Graphlit</a></p>
 </div>
+
+> **Note:** This is a fork of [z3y/Graphlit](https://github.com/z3y/Graphlit) primarily meant for **Unity 6** (including Unity 6.7+) and **Universal Render Pipeline (URP)** projects. While Built-In Render Pipeline support from upstream remains present, fixes and updates in this fork are focused on Unity 6 URP compatibility.
+
+## Installation (Unity Package Manager)
+
+### Option 1: Add via Git URL in Unity
+1. Open your Unity project and go to **Window -> Package Manager**.
+2. Click the **`+`** button in the top-left corner and select **Install package from git URL...** (or **Add package from git URL...**).
+3. Enter the following URL and click **Install**:
+   ```
+   https://github.com/Auzlex/Graphlit.git
+   ```
+
+### Option 2: Add to `Packages/manifest.json`
+Add the following entry to the `dependencies` section of your project's `Packages/manifest.json`:
+```json
+{
+  "dependencies": {
+    "com.z3y.graphlit": "https://github.com/Auzlex/Graphlit.git"
+  }
+}
+```
 
 ## [Discord](https://discord.gg/bw46tKgRFT)
 
 ## Setup
 
-- Install with the [VRChat Creator Companion](https://z3y.github.io/vpm-package-listing/) or add the git url
+- Install via the Unity Package Manager above (for the original Built-In RP / VRChat version, see [z3y's VRChat Creator Companion listing](https://z3y.github.io/vpm-package-listing/))
 - To get started read the [Documentation](Docs~/)
 - You can try out the shader in the [VRChat World](https://vrchat.com/home/world/wrld_6fd2e6c4-d4f2-49ea-8cf6-ce7ccb0e7111)
 - Setup the project [config file](Docs~/config.md)
